@@ -1,0 +1,30 @@
+BILAL PRINT ERP - PATCH DB STATUS ORDER (DB-01 + DB-02 + DB-03)
+Baseline: bilal-erp(2).zip
+
+FILES
+1) app/Database/Migrations/2026-10-23-000001_MoveDtfPreparationStatusToOrders.php
+2) app/Modules/Order/Services/OrderService.php
+3) app/Modules/Order/Controllers/OrderController.php
+
+WHAT CHANGES
+- Adds orders.status_produksi with order-level values: setting_gambar, layout.
+- Existing orders that already have DTF details are backfilled to order status layout.
+- Existing detail rows still carrying setting_gambar/layout are converted to pdf_ready.
+- Detail status enum is narrowed to production statuses beginning at pdf_ready.
+- Admin preparation worklist reads status from orders and excludes orders that already have DTF details.
+- Setting Gambar -> Layout endpoint updates orders.status_produksi.
+- PDF READY -> TIFF READY remains a per-detail transition and is guarded by order_id + detail_id + current status.
+
+IMPORTANT
+- Do not run the migration before deploying the matching controller/service changes.
+- Back up database bilal_erp first.
+- Before migration, inspect the actual migration status and schema. This patch assumes the baseline migrations that create orders and order_dtf_details have already been applied in their expected form.
+- Migration transforms existing detail statuses setting_gambar/layout to pdf_ready. It does not attempt to reverse that data mapping on rollback because the old per-detail preparation state cannot be reconstructed reliably.
+- This patch does not alter the database by itself.
+
+MANUAL VERIFICATION AFTER DEPLOYMENT
+1. Create a new DTF order with no detail: it appears under Setting Gambar.
+2. Click Selesai Setting: it moves to Layout.
+3. Click Isi Detail DTF and save details: the order leaves the preparation worklist; each detail starts at PDF READY.
+4. Click Selesai PDF on a detail: only that detail moves to TIFF READY.
+5. Existing orders with details do not reappear in the preparation worklist.

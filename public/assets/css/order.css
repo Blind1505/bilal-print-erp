@@ -1,0 +1,360 @@
+.order-page {
+    width: 100%;
+}
+
+.order-page .order-section {
+    margin-bottom: 28px;
+}
+
+.order-page .order-section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.order-page .order-section-header h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.order-page .order-section-header p {
+    margin: 4px 0 0;
+    color: #777;
+    font-size: 12px;
+}
+
+.order-page .admin-work-total,
+.order-page .list-order-total {
+    color: #777;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.order-page .admin-work-group {
+    margin-bottom: 12px;
+    overflow: visible;
+    border: 1px solid #e5e5e5;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.order-page .admin-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 38px;
+    padding: 7px 11px;
+    background: #f8f8f8;
+    border-bottom: 1px solid #e8e8e8;
+}
+
+.order-page .admin-group-header strong {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.order-page .admin-group-header span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 4px;
+    background: #e9e9e9;
+    color: #555;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.order-page .order-table-wrap,
+.order-page .order-table-card {
+    overflow: visible;
+    background: #fff;
+}
+
+.order-page .order-table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+}
+
+.order-page .order-table th {
+    padding: 8px 10px;
+    background: #fafafa;
+    border-bottom: 1px solid #e8e8e8;
+    color: #666;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.order-page .order-table td {
+    position: relative;
+    padding: 9px 10px;
+    border-bottom: 1px solid #eeeeee;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.order-page .order-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.order-page .order-table tbody tr:hover {
+    background: #fafafa;
+}
+
+.order-page .order-number {
+    width: 38px;
+    color: #888;
+}
+
+.order-page .customer-name,
+.order-page .print-name {
+    font-weight: 600;
+}
+
+.order-page .order-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.order-page .btn-checklist,
+.order-page .btn-detail {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    line-height: 1.4;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.order-page .btn-checklist {
+    border: 1px solid #ffc107;
+    background: #ffc107;
+    color: #212529;
+}
+
+.order-page .btn-detail {
+    border: 1px solid #d5d5d5;
+    background: #fff;
+    color: #555;
+}
+
+.order-page .btn-detail:hover {
+    background: #f5f5f5;
+}
+
+.order-page .status-badge,
+.order-page .payment-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 7px;
+    border-radius: 4px;
+    background: #f1f1f1;
+    color: #555;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.order-page .order-empty {
+    padding: 18px;
+    text-align: center;
+    color: #888;
+    font-size: 12px;
+}
+
+.order-page .order-empty strong {
+    display: block;
+    margin-bottom: 3px;
+    color: #666;
+}
+
+.order-page .order-empty span {
+    display: block;
+}
+
+.order-page .list-order-section {
+    margin-top: 30px;
+}
+
+.order-page .list-empty {
+    padding: 24px;
+}
+
+.order-page .checklist-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.order-page .checklist-item:last-child {
+    border-bottom: 0;
+}
+
+.order-page .checklist-item input {
+    width: 17px;
+    height: 17px;
+}
+
+.order-page .checklist-item label {
+    margin: 0;
+    cursor: pointer;
+}
+
+
+/* =====================================================
+   PREVIEW CETAKAN - HOVER NAMA CETAKAN
+   ===================================================== */
+
+.order-page .print-name {
+    position: relative;
+    font-weight: 600;
+    overflow: visible !important;
+}
+
+.order-page .print-name-hover {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+    overflow: visible !important;
+}
+
+
+/* =====================================================
+   PREVIEW TOOLTIP
+   ===================================================== */
+
+.order-page .preview-tooltip {
+    display: none;
+
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 12px);
+
+    width: 360px;
+    min-width: 360px;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+
+    padding: 10px;
+
+    background: #fff;
+    border: 1px solid #dcdcdc;
+    border-radius: 8px;
+
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.20);
+
+    z-index: 1000;
+
+    overflow: visible !important;
+}
+
+.swal2-container {
+    z-index: 2000 !important;
+}
+/* =====================================================
+   GAMBAR PREVIEW
+   ===================================================== */
+
+.order-page .preview-tooltip img {
+    display: block;
+
+    width: 100%;
+    height: auto;
+
+    max-width: 100%;
+    max-height: none;
+
+    margin: 0;
+    padding: 0;
+
+    object-fit: contain;
+
+    border-radius: 5px;
+
+    background: #f8f8f8;
+}
+
+
+/* =====================================================
+   TAMPILKAN PREVIEW SAAT HOVER
+   ===================================================== */
+
+.order-page .print-name-hover:hover .preview-tooltip {
+    display: block;
+}
+
+
+/* =====================================================
+   PAKSA SEMUA CONTAINER TERKAIT TIDAK MEMOTONG
+   ===================================================== */
+
+.order-page .order-table,
+.order-page .order-table tbody,
+.order-page .order-table tr,
+.order-page .order-table td,
+.order-page .order-table-wrap,
+.order-page .order-table-card,
+.order-page .print-name,
+.order-page .print-name-hover {
+    overflow: visible !important;
+}
+
+
+/* =====================================================
+   PASTIKAN PREVIEW BERADA DI ATAS ELEMEN LAIN
+   ===================================================== */
+
+.order-page .order-table td {
+    z-index: 1;
+}
+
+.order-page .order-table td:has(.preview-tooltip) {
+    z-index: 9999;
+}
+
+.order-page .print-name-hover:hover {
+    z-index: 100000;
+}
+
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+
+@media (max-width: 768px) {
+
+    .order-page .order-section-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .order-page .order-table {
+        min-width: 700px;
+    }
+
+    .order-page .preview-tooltip {
+        width: 300px;
+        min-width: 300px;
+    }
+}   
+/* Sembunyikan preview hover ketika modal SweetAlert terbuka */
+body.queue-modal-open .print-name-hover,
+body.queue-modal-open .print-name,
+body.queue-modal-open .preview-tooltip {
+    visibility: hidden !important;
+}

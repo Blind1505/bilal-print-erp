@@ -1,0 +1,510 @@
+.production-print-name {
+    position: relative;
+    cursor: pointer;
+}
+
+.production-preview-tooltip {
+    display: none;
+    position: absolute;
+    z-index: 9999;
+
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+
+    margin-left: 12px;
+
+    width: 360px;
+    padding: 6px;
+
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
+}
+
+.production-preview-tooltip img {
+    display: block;
+    width: 100%;
+    max-width: 360px;
+    max-height: 360px;
+    height: auto;
+    object-fit: contain;
+    border-radius: 5px;
+}
+
+.production-print-name:hover .production-preview-tooltip {
+    display: block;
+}
+
+.production-print-name {
+    position: relative;
+    cursor: pointer;
+    z-index: 1000;
+}
+
+.production-print-name .production-preview-tooltip {
+    position: absolute;
+    z-index: 99999;
+}
+.production-print-cell {
+    position: relative;
+}
+.production-table-wrapper {
+    overflow: visible !important;
+}
+
+.production-preview-tooltip {
+    z-index: 99999;
+}
+
+
+
+.production-urgent-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    color: #dc3545;
+    vertical-align: middle;
+}
+
+.production-urgent-dot {
+    width: 7px;
+    height: 7px;
+    min-width: 7px;
+    background-color: #dc3545;
+    border-radius: 50%;
+    display: inline-block;
+}
+.production-urgent-label {
+    animation: urgentBlink 1s infinite;
+}
+
+@keyframes urgentBlink {
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.25;
+    }
+}
+
+
+/* WEEKLY PRODUCTION ANALYTICS */
+.weekly-production {
+    position: relative;
+    overflow: hidden;
+    padding: 24px;
+    color: #eaf4ff;
+    background:
+        radial-gradient(ellipse at 90% 0%, rgba(0, 210, 255, .12), transparent 38%),
+        linear-gradient(135deg, #091525 0%, #101f35 55%, #0b1728 100%);
+    border: 1px solid rgba(95, 185, 255, .2);
+    border-radius: 18px;
+    box-shadow: 0 12px 35px rgba(10, 25, 45, .12);
+}
+
+.weekly-production-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.weekly-eyebrow {
+    margin-bottom: 7px;
+    color: #46d9ff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.weekly-production-heading h5 {
+    color: #f5f9ff;
+    font-weight: 750;
+}
+
+.weekly-subtitle {
+    color: #9aacc3;
+    font-size: 12px;
+}
+
+.weekly-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 11px;
+    color: #b6c8dc;
+    background: rgba(255, 255, 255, .045);
+    border: 1px solid rgba(255, 255, 255, .09);
+    border-radius: 9px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.weekly-live span {
+    width: 7px;
+    height: 7px;
+    background: #36e6a2;
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(54, 230, 162, .7);
+}
+
+.weekly-stat {
+    position: relative;
+    height: 100%;
+    min-height: 155px;
+    overflow: hidden;
+    padding: 19px;
+    background: rgba(255, 255, 255, .045);
+    border: 1px solid rgba(255, 255, 255, .09);
+    border-radius: 13px;
+    transition: transform .2s ease, background .2s ease;
+}
+
+.weekly-stat:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, .075);
+}
+
+.weekly-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: #b7c7da;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.weekly-stat-top i {
+    font-size: 21px;
+}
+
+.weekly-stat-cyan .weekly-stat-top i,
+.weekly-stat-cyan .weekly-stat-line {
+    color: #42d9ff;
+    background-color: #42d9ff;
+}
+
+.weekly-stat-green .weekly-stat-top i,
+.weekly-stat-green .weekly-stat-line {
+    color: #3be6a0;
+    background-color: #3be6a0;
+}
+
+.weekly-stat-orange .weekly-stat-top i,
+.weekly-stat-orange .weekly-stat-line {
+    color: #ffbd69;
+    background-color: #ffbd69;
+}
+
+.weekly-stat-value {
+    margin-top: 16px;
+    color: #f4f9ff;
+    font-size: clamp(25px, 2.5vw, 34px);
+    font-weight: 800;
+    letter-spacing: -.8px;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.weekly-stat-value small {
+    color: #9aacc3;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.weekly-stat-note {
+    margin-top: 9px;
+    color: #8fa4bc;
+    font-size: 11px;
+}
+
+.weekly-stat-line {
+    position: absolute;
+    right: 18px;
+    bottom: 0;
+    left: 18px;
+    height: 2px;
+    opacity: .7;
+}
+
+.weekly-progress-panel {
+    margin-top: 18px;
+    padding: 19px;
+    background: rgba(3, 12, 25, .42);
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 13px;
+}
+
+.weekly-progress-title {
+    color: #f0f6ff;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.weekly-progress-value {
+    color: #45dcff;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.weekly-progress-track {
+    height: 10px;
+    overflow: hidden;
+    background: #26364a;
+    border-radius: 20px;
+}
+
+.weekly-progress-fill {
+    background: linear-gradient(90deg, #20b9ff, #37edb0);
+    border-radius: 20px;
+    box-shadow: 0 0 14px rgba(55, 237, 176, .25);
+    transition: width .4s ease;
+}
+
+.weekly-progress-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 9px;
+    color: #9aacc3;
+    font-size: 11px;
+}
+
+@media (max-width: 575.98px) {
+    .weekly-production {
+        padding: 16px;
+        border-radius: 14px;
+    }
+
+    .weekly-production-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .weekly-stat {
+        min-height: 140px;
+    }
+
+    .weekly-progress-panel {
+        padding: 14px;
+    }
+}
+
+/* ==========================================
+   PRODUCTION WORKSPACE — OPERATOR TABLE
+   ========================================== */
+
+.production-table-wrapper {
+    position: relative;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    background: #0b1728;
+    border: 1px solid rgba(95, 185, 255, 0.16);
+    border-radius: 14px;
+    scrollbar-width: thin;
+    scrollbar-color: #28506b #0b1728;
+}
+
+.production-table-wrapper::-webkit-scrollbar {
+    height: 7px;
+}
+
+.production-table-wrapper::-webkit-scrollbar-track {
+    background: #0b1728;
+}
+
+.production-table-wrapper::-webkit-scrollbar-thumb {
+    background: #28506b;
+    border-radius: 10px;
+}
+
+/* Table base */
+
+.production-table-wrapper table {
+    width: 100%;
+    margin-bottom: 0;
+    color: #dce9f8;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: transparent;
+    font-size: 12px;
+}
+
+/* Table header */
+
+.production-table-wrapper table thead th {
+    padding: 15px 13px;
+    color: #8faec8;
+    background: #101f33;
+    border: 0;
+    border-bottom: 1px solid rgba(66, 217, 255, 0.24);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.production-table-wrapper table thead th:first-child {
+    padding-left: 18px;
+}
+
+/* Table rows */
+
+.production-table-wrapper table tbody td {
+    padding: 15px 13px;
+    color: #c7d7e8;
+    background: #0b1728;
+    border: 0;
+    border-bottom: 1px solid rgba(143, 174, 200, 0.09);
+    vertical-align: middle;
+    transition: background-color 0.2s ease;
+}
+
+.production-table-wrapper table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.production-table-wrapper table tbody tr:hover td {
+    background: #11243a;
+}
+
+.production-table-wrapper table tbody td:first-child {
+    padding-left: 18px;
+}
+
+/* Queue number */
+
+.production-table-wrapper table tbody td:first-child {
+    font-weight: 750;
+    color: #42d9ff;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Print name and preview */
+
+.production-print-name {
+    color: #f1f7ff;
+    font-weight: 700;
+    transition: color 0.2s ease;
+}
+
+.production-print-name:hover {
+    color: #42d9ff;
+}
+
+.production-print-cell {
+    min-width: 150px;
+}
+
+/* Preview tooltip: retain existing functionality */
+
+.production-preview-tooltip {
+    color: #172235;
+    background: #ffffff;
+    border: 1px solid rgba(66, 217, 255, 0.35);
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.45);
+}
+
+/* Urgent orders */
+
+.production-urgent-badge {
+    padding: 5px 7px;
+    color: #ff7b86;
+    background: rgba(220, 53, 69, 0.12);
+    border: 1px solid rgba(255, 92, 110, 0.24);
+    border-radius: 5px;
+}
+
+.production-urgent-dot {
+    box-shadow: 0 0 8px rgba(255, 65, 85, 0.65);
+}
+
+/* Meter values */
+
+.production-table-wrapper .progress {
+    height: 7px;
+    overflow: hidden;
+    background: #203349;
+    border-radius: 20px;
+}
+
+.production-table-wrapper .progress-bar {
+    border-radius: 20px;
+    transition: width 0.35s ease;
+}
+
+/* Buttons */
+
+.production-table-wrapper .btn {
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    transition:
+        transform 0.18s ease,
+        box-shadow 0.18s ease,
+        filter 0.18s ease;
+}
+
+.production-table-wrapper .btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.12);
+}
+
+.production-table-wrapper .btn:focus-visible {
+    outline: 2px solid #42d9ff;
+    outline-offset: 2px;
+}
+
+/* Bootstrap badges inside the production table */
+
+.production-table-wrapper .badge {
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 0.2px;
+}
+
+/* Empty state */
+
+.production-table-wrapper table tbody td[colspan] {
+    padding: 36px 16px;
+    color: #8faec8;
+    text-align: center;
+}
+
+/* Responsive spacing */
+
+@media (max-width: 767.98px) {
+    .production-table-wrapper {
+        border-radius: 10px;
+    }
+
+    .production-table-wrapper table thead th {
+        padding: 12px 10px;
+        font-size: 9px;
+    }
+
+    .production-table-wrapper table tbody td {
+        padding: 12px 10px;
+    }
+
+    .production-print-cell {
+        min-width: 130px;
+    }
+}
