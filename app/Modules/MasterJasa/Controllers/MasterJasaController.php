@@ -143,42 +143,44 @@ public function editPrice(int $id)
     );
 }
 
-    /**
-     * Ubah harga jasa.
-     *
-     * Harga lama tidak diubah.
-     * Service akan membuat record harga baru.
-     */
-    public function changePrice(int $id)
-    {
-        $hargaBaru = (float) $this->request->getPost('harga');
+    
+/**
+ * Ubah harga jasa.
+ *
+ * Harga lama tidak diubah.
+ * Service membuat record harga baru.
+ */
+public function changePrice(int $id)
+{
+    // Ambil input asli agar validasi tidak kehilangan format.
+    $hargaBaru = $this->request->getPost('harga');
 
+    try {
 
-        try {
+        $this->service->changePrice(
+            $id,
+            $hargaBaru
+        );
 
-            $this->service->changePrice(
-                $id,
-                $hargaBaru
+        return redirect()
+            ->to(site_url('master-jasa'))
+            ->with(
+                'success',
+                'Harga jasa berhasil diperbarui.'
             );
 
-            return redirect()
-                ->to(site_url('master-jasa'))
-                ->with(
-                    'success',
-                    'Harga jasa berhasil diperbarui.'
-                );
+    } catch (RuntimeException $e) {
 
-        } catch (RuntimeException $e) {
-
-            return redirect()
-                ->back()
-                ->with(
-                    'error',
-                    $e->getMessage()
-                );
-
-        }
+        return redirect()
+            ->back()
+            ->withInput()
+            ->with(
+                'error',
+                $e->getMessage()
+            );
     }
+}
+
 
     /**
  * Menampilkan riwayat harga jasa.

@@ -103,25 +103,44 @@ class MasterJasaService
     }
 
 
-    /**
-     * Ubah harga jasa dengan membuat record baru.
-     *
-     * Record lama dinonaktifkan.
-     */
-    public function changePrice(
-        int $id,
-        float $hargaBaru
-    ): int {
+    
+/**
+ * Ubah harga jasa dengan membuat record baru.
+ *
+ * Record lama dinonaktifkan.
+ * Record baru dibuat dalam satu transaksi.
+ */
+public function changePrice(
+    int $id,
+    $hargaBaru
+): int {
 
-        if ($hargaBaru < 0) {
-            throw new RuntimeException(
-                'Harga jasa tidak boleh negatif.'
-            );
-        }
+    // Validasi harga sebelum transaksi.
+    if (!is_numeric($hargaBaru)) {
+        throw new RuntimeException(
+            'Format harga tidak valid.'
+        );
+    }
 
+    $hargaBaru = (float) $hargaBaru;
 
-        $jasaLama = $this->model->find($id);
+    if (!is_finite($hargaBaru) || $hargaBaru <= 0) {
+        throw new RuntimeException(
+            'Harga jasa tidak boleh negatif atau tidak valid.'
+        );
+    }
 
+    $db = \Config\Database::connect();
+
+    try {
+
+        $db->transBegin();
+
+        // Kunci record agar tidak diubah bersamaan.
+        $jasaLama = $db->query(
+            'SELECT * FROM master_jasa WHERE id = ? FOR UPDATE',
+            [$id]
+        )->getRowArray();
 
         if (!$jasaLama) {
             throw new RuntimeException(
@@ -129,33 +148,67 @@ class MasterJasaService
             );
         }
 
+        if ($jasaLama['status'] !== 'aktif') {
+            throw new RuntimeException(
+                'Harga jasa ini sudah tidak aktif.'
+            );
+        }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Nonaktifkan harga lama.
-        |--------------------------------------------------------------------------
-        */
-
-        $this->model->update($id, [
+        // Nonaktifkan harga lama.
+        $updated = $this->model->update($id, [
             'status' => 'nonaktif',
         ]);
 
+        if ($updated === false) {
+            throw new RuntimeException(
+                'Gagal menonaktifkan harga lama.'
+            );
+        }
+        
 
-        /*
-        |--------------------------------------------------------------------------
-        | Buat record harga baru.
-        |--------------------------------------------------------------------------
-        */
-
-        $this->model->insert([
+        // Buat record harga baru.
+        $newId = $this->model->insert([
             'nama_jasa' => $jasaLama['nama_jasa'],
             'harga'     => $hargaBaru,
             'status'    => 'aktif',
         ]);
 
+        if ($newId === false) {
+            throw new RuntimeException(
+                'Gagal membuat harga baru.'
+            );
+        }
 
-        return (int) $this->model->getInsertID();
+        if ($db->transStatus() === false) {
+            throw new RuntimeException(
+                'Transaksi perubahan harga gagal.'
+            );
+        }
+
+        if (!$db->transCommit()) {
+    throw new RuntimeException(
+        'Gagal menyimpan transaksi perubahan harga.'
+    );
+}
+
+return (int) $newId;
+
+    } catch (\Throwable $e) {
+
+        $db->transRollback();
+
+        if ($e instanceof RuntimeException) {
+            throw $e;
+        }
+
+        throw new RuntimeException(
+            'Terjadi kesalahan saat memperbarui harga jasa.',
+            0,
+            $e
+        );
     }
+}
+
 
 
     /**

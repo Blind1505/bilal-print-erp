@@ -639,92 +639,368 @@ public function moveAntriToCetak(int $detailId, int $targetCount): array
 
 
 
-    /** Simpan total aktual jumlah cetak pada sesi aktif, bukan tambahan. */
-    public function updatePrintProgress(int $detailId, int $printedCount): array
-    {
-        $userId = (int) session()->get('user_id');
-        $user = $this->userModel->find($userId);
-        if (!$user || empty($user['mesin_id'])) return ['success' => false, 'message' => 'Mesin Operator belum ditentukan.'];
-        $detail = $this->dtfDetailModel->find($detailId);
-        if (!$detail || (int) $detail['mesin_id'] !== (int) $user['mesin_id']) return ['success' => false, 'message' => 'Pekerjaan tidak ditemukan atau bukan untuk mesin kamu.'];
+    
+/** Simpan total aktual jumlah cetak pada sesi aktif, bukan tambahan. */
+public function updatePrintProgress(int $detailId, int $printedCount): array
+{
+    $userId = (int) session()->get('user_id');
+    $user = $this->userModel->find($userId);
 
-        $run = $this->printRunModel->where('order_dtf_detail_id', $detailId)->where('status', 'berjalan')->orderBy('id', 'DESC')->first();
-        if (!$run || $run['target_count'] === null) return ['success' => false, 'message' => 'Sesi cetak jumlah tidak ditemukan.'];
-        $current = (int) ($run['printed_count'] ?? 0);
-        $target = (int) $run['target_count'];
-        if ($printedCount < $current || $printedCount < 0 || $printedCount > $target) return ['success' => false, 'message' => 'Jumlah aktual harus di antara progres sebelumnya dan target sesi.'];
-
-        $layout = (float) ($detail['layout'] ?? 0);
-        $printedMeter = round($printedCount * $layout, 2);
-        if (!$this->printRunModel->update($run['id'], [
-            'printed_count' => $printedCount,
-            'printed_meter' => number_format($printedMeter, 2, '.', ''),
-        ])) return ['success' => false, 'message' => 'Gagal memperbarui progres cetak.'];
-
-        $aggregate = $this->printRunModel->selectSum('printed_count', 'total_count')->where('order_dtf_detail_id', $detailId)->whereIn('status', ['selesai', 'berjalan'])->first();
-        $totalPrintedCount = (int) ($aggregate['total_count'] ?? 0);
-        $totalOrderCount = (int) ($detail['jumlah_cetak'] ?? 0);
-        $remainingCount = max(0, $totalOrderCount - $totalPrintedCount);
-        $totalMeter = (float) ($detail['total_cetak'] ?? 0);
+    if (!$user || empty($user['mesin_id'])) {
         return [
-            'success' => true, 'status_produksi' => 'cetak', 'print_run_id' => (int) $run['id'],
-            'target_count' => $target, 'printed_count' => $printedCount,
-            'total_printed_count' => $totalPrintedCount, 'total_order_count' => $totalOrderCount,
-            'remaining_count' => $remainingCount,
-            'total_printed_meter' => round($totalPrintedCount * $layout, 2),
-            'total_order_meter' => $totalMeter, 'remaining_meter' => round($remainingCount * $layout, 2),
-            'progress_percent' => $this->calculatePercent($totalPrintedCount, $totalOrderCount),
-            'session_progress_percent' => $this->calculatePercent($printedCount, $target),
-            'message' => 'Progres cetak berhasil diperbarui.',
+            'success' => false,
+            'message' => 'Mesin Operator belum ditentukan.',
         ];
     }
 
-    /**
-     * Memperbarui aktual meter pada sesi aktif.
-     * printedMeter merupakan total aktual sesi ini, bukan tambahan.
-     */
-    public function finishPrintRun(int $detailId): array
-    {
-        $userId = (int) session()->get('user_id');
-        $user = $this->userModel->find($userId);
-        if (!$user || empty($user['mesin_id'])) return ['success' => false, 'message' => 'Mesin Operator belum ditentukan.'];
-        $detail = $this->dtfDetailModel->find($detailId);
-        if (!$detail || (int) $detail['mesin_id'] !== (int) $user['mesin_id']) return ['success' => false, 'message' => 'Pekerjaan tidak ditemukan atau bukan untuk mesin kamu.'];
-        $run = $this->printRunModel->where('order_dtf_detail_id', $detailId)->where('status', 'berjalan')->orderBy('id', 'DESC')->first();
-        if (!$run || $run['target_count'] === null) return ['success' => false, 'message' => 'Sesi cetak aktif tidak ditemukan.'];
+    $machineId = (int) $user['mesin_id'];
+    $db = \Config\Database::connect();
 
-        $db = \Config\Database::connect();
-        $db->transBegin();
-        if (!$this->printRunModel->update($run['id'], ['status' => 'selesai', 'finished_at' => date('Y-m-d H:i:s')])) {
-            $db->transRollback();
-            return ['success' => false, 'message' => 'Gagal menyelesaikan sesi cetak.'];
+    if (!$db->transBegin()) {
+        return [
+            'success' => false,
+            'message' => 'Gagal memulai transaksi database.',
+        ];
+    }
+
+    try {
+        // 1. Kunci mesin terlebih dahulu.
+        $machine = $db->query(
+            'SELECT id FROM master_mesin WHERE id = ? FOR UPDATE',
+            [$machineId]
+        )->getRowArray();
+
+        if (!$machine) {
+            throw new \RuntimeException('Mesin tidak ditemukan.');
         }
-        $aggregate = $db->table('production_print_runs')->select('COALESCE(SUM(printed_count),0) AS total_count', false)
-            ->where('order_dtf_detail_id', $detailId)->where('status', 'selesai')->get()->getRowArray();
+
+        // 2. Kunci detail pekerjaan.
+        $detail = $db->query(
+            'SELECT * FROM order_dtf_details WHERE id = ? FOR UPDATE',
+            [$detailId]
+        )->getRowArray();
+
+        if (!$detail || (int) $detail['mesin_id'] !== $machineId) {
+            throw new \RuntimeException(
+                'Pekerjaan tidak ditemukan atau bukan untuk mesin kamu.'
+            );
+        }
+
+        if (($detail['status_produksi'] ?? '') !== 'cetak') {
+            throw new \RuntimeException(
+                'Pekerjaan tidak sedang dalam proses cetak.'
+            );
+        }
+
+        // 3. Kunci sesi cetak aktif.
+        $run = $db->query(
+            "SELECT *
+             FROM production_print_runs
+             WHERE order_dtf_detail_id = ?
+               AND status = 'berjalan'
+             ORDER BY id DESC
+             LIMIT 1
+             FOR UPDATE",
+            [$detailId]
+        )->getRowArray();
+
+        if (!$run || $run['target_count'] === null) {
+            throw new \RuntimeException(
+                'Sesi cetak jumlah tidak ditemukan.'
+            );
+        }
+
+        $current = (int) ($run['printed_count'] ?? 0);
+        $target = (int) $run['target_count'];
+
+        if (
+            $printedCount < $current ||
+            $printedCount < 0 ||
+            $printedCount > $target
+        ) {
+            throw new \RuntimeException(
+                'Jumlah aktual harus di antara progres sebelumnya dan target sesi.'
+            );
+        }
+
+        // Perhitungan meter tetap menggunakan rumus sebelumnya.
+        $layout = (float) ($detail['layout'] ?? 0);
+        $printedMeter = round($printedCount * $layout, 2);
+
+        $updated = $db->table('production_print_runs')
+            ->where('id', $run['id'])
+            ->where('status', 'berjalan')
+            ->update([
+                'printed_count' => $printedCount,
+                'printed_meter' => number_format(
+                    $printedMeter,
+                    2,
+                    '.',
+                    ''
+                ),
+            ]);
+
+        if (!$updated ) {
+            throw new \RuntimeException(
+                'Gagal memperbarui progres cetak.'
+            );
+        }
+
+        // Akumulasi sesi selesai dan sesi aktif.
+        $aggregate = $db->table('production_print_runs')
+            ->select(
+                'COALESCE(SUM(printed_count), 0) AS total_count',
+                false
+            )
+            ->where('order_dtf_detail_id', $detailId)
+            ->whereIn('status', ['selesai', 'berjalan'])
+            ->get()
+            ->getRowArray();
+
+        $totalPrintedCount = (int) ($aggregate['total_count'] ?? 0);
+        $totalOrderCount = (int) ($detail['jumlah_cetak'] ?? 0);
+        $remainingCount = max(
+            0,
+            $totalOrderCount - $totalPrintedCount
+        );
+
+        if (!$db->transStatus()) {
+            throw new \RuntimeException(
+                'Transaksi gagal. Perubahan progres dibatalkan.'
+            );
+        }
+
+        if (!$db->transCommit()) {
+            throw new \RuntimeException(
+                'Gagal menyimpan transaksi progres cetak.'
+            );
+        }
+
+        $totalMeter = (float) ($detail['total_cetak'] ?? 0);
+
+        return [
+            'success' => true,
+            'status_produksi' => 'cetak',
+            'print_run_id' => (int) $run['id'],
+            'target_count' => $target,
+            'printed_count' => $printedCount,
+            'total_printed_count' => $totalPrintedCount,
+            'total_order_count' => $totalOrderCount,
+            'remaining_count' => $remainingCount,
+            'total_printed_meter' => round(
+                $totalPrintedCount * $layout,
+                2
+            ),
+            'total_order_meter' => $totalMeter,
+            'remaining_meter' => round(
+                $remainingCount * $layout,
+                2
+            ),
+            'progress_percent' => $this->calculatePercent(
+                $totalPrintedCount,
+                $totalOrderCount
+            ),
+            'session_progress_percent' => $this->calculatePercent(
+                $printedCount,
+                $target
+            ),
+            'message' => 'Progres cetak berhasil diperbarui.',
+        ];
+
+    } catch (\Throwable $e) {
+        $db->transRollback();
+
+        log_message(
+            'error',
+            'updatePrintProgress gagal: ' . $e->getMessage()
+        );
+
+        return [
+            'success' => false,
+            'message' => $e instanceof \RuntimeException
+                ? $e->getMessage()
+                : 'Terjadi kesalahan saat memperbarui progres cetak.',
+        ];
+    }
+}
+
+    
+/** Menyelesaikan sesi cetak aktif dan memperbarui status detail secara atomik. */
+public function finishPrintRun(int $detailId): array
+{
+    $userId = (int) session()->get('user_id');
+    $user = $this->userModel->find($userId);
+
+    if (!$user || empty($user['mesin_id'])) {
+        return [
+            'success' => false,
+            'message' => 'Mesin Operator belum ditentukan.',
+        ];
+    }
+
+    $machineId = (int) $user['mesin_id'];
+    $db = \Config\Database::connect();
+
+    if (!$db->transBegin()) {
+        return [
+            'success' => false,
+            'message' => 'Gagal memulai transaksi database.',
+        ];
+    }
+
+    try {
+        // 1. Kunci mesin. Urutannya harus sama dengan updatePrintProgress().
+        $machine = $db->query(
+            'SELECT id FROM master_mesin WHERE id = ? FOR UPDATE',
+            [$machineId]
+        )->getRowArray();
+
+        if (!$machine) {
+            throw new \RuntimeException('Mesin tidak ditemukan.');
+        }
+
+        // 2. Kunci detail pekerjaan.
+        $detail = $db->query(
+            'SELECT * FROM order_dtf_details WHERE id = ? FOR UPDATE',
+            [$detailId]
+        )->getRowArray();
+
+        if (!$detail || (int) $detail['mesin_id'] !== $machineId) {
+            throw new \RuntimeException(
+                'Pekerjaan tidak ditemukan atau bukan untuk mesin kamu.'
+            );
+        }
+
+        if (($detail['status_produksi'] ?? '') !== 'cetak') {
+            throw new \RuntimeException(
+                'Pekerjaan tidak sedang dalam proses cetak.'
+            );
+        }
+
+        // 3. Kunci sesi yang masih berjalan.
+        $run = $db->query(
+            "SELECT *
+             FROM production_print_runs
+             WHERE order_dtf_detail_id = ?
+               AND status = 'berjalan'
+             ORDER BY id DESC
+             LIMIT 1
+             FOR UPDATE",
+            [$detailId]
+        )->getRowArray();
+
+        if (!$run || $run['target_count'] === null) {
+            throw new \RuntimeException(
+                'Sesi cetak aktif tidak ditemukan atau sudah diselesaikan.'
+            );
+        }
+
+        // Selesaikan sesi hanya jika masih berstatus berjalan.
+        $updatedRun = $db->table('production_print_runs')
+            ->where('id', $run['id'])
+            ->where('status', 'berjalan')
+            ->update([
+                'status' => 'selesai',
+                'finished_at' => date('Y-m-d H:i:s'),
+            ]);
+
+        if (!$updatedRun || $db->affectedRows() < 1) {
+            throw new \RuntimeException(
+                'Sesi cetak gagal diselesaikan atau sudah berubah.'
+            );
+        }
+
+        // Hitung seluruh jumlah cetak dari sesi yang sudah selesai.
+        $aggregate = $db->table('production_print_runs')
+            ->select(
+                'COALESCE(SUM(printed_count), 0) AS total_count',
+                false
+            )
+            ->where('order_dtf_detail_id', $detailId)
+            ->where('status', 'selesai')
+            ->get()
+            ->getRowArray();
+
         $printedCount = (int) ($aggregate['total_count'] ?? 0);
         $totalCount = (int) ($detail['jumlah_cetak'] ?? 0);
-        $remainingCount = max(0, $totalCount - $printedCount);
-        $newStatus = $remainingCount > 0 ? 'antri' : 'selesai';
-        if (!$this->dtfDetailModel->update($detailId, ['status_produksi' => $newStatus])) {
-            $db->transRollback();
-            return ['success' => false, 'message' => 'Sesi ditutup tetapi status pekerjaan gagal diperbarui.'];
+
+        $remainingCount = max(
+            0,
+            $totalCount - $printedCount
+        );
+
+        $newStatus = $remainingCount > 0
+            ? 'antri'
+            : 'selesai';
+
+        // Perubahan status detail berada dalam transaksi yang sama.
+        $updatedDetail = $db->table('order_dtf_details')
+            ->where('id', $detailId)
+            ->where('status_produksi', 'cetak')
+            ->update([
+                'status_produksi' => $newStatus,
+            ]);
+
+        if (!$updatedDetail || $db->affectedRows() < 1) {
+            throw new \RuntimeException(
+                'Gagal memperbarui status detail pekerjaan.'
+            );
         }
-        $db->transCommit();
+
+        if (!$db->transStatus()) {
+            throw new \RuntimeException(
+                'Transaksi gagal. Penyelesaian sesi dibatalkan.'
+            );
+        }
+
+        if (!$db->transCommit()) {
+            throw new \RuntimeException(
+                'Gagal menyimpan transaksi penyelesaian sesi.'
+            );
+        }
+
+        // Rumus meter tetap sama seperti sebelumnya.
         $layout = (float) ($detail['layout'] ?? 0);
         $totalMeter = (float) ($detail['total_cetak'] ?? 0);
         $printedMeter = round($printedCount * $layout, 2);
+
         return [
-            'success' => true, 'status_produksi' => $newStatus,
-            'total_printed_count' => $printedCount, 'total_order_count' => $totalCount,
+            'success' => true,
+            'status_produksi' => $newStatus,
+            'total_printed_count' => $printedCount,
+            'total_order_count' => $totalCount,
             'remaining_count' => $remainingCount,
-            'total_printed_meter' => $printedMeter, 'total_order_meter' => $totalMeter,
-            'remaining_meter' => round($remainingCount * $layout, 2),
-            'progress_percent' => $this->calculatePercent($printedCount, $totalCount),
+            'total_printed_meter' => $printedMeter,
+            'total_order_meter' => $totalMeter,
+            'remaining_meter' => round(
+                $remainingCount * $layout,
+                2
+            ),
+            'progress_percent' => $this->calculatePercent(
+                $printedCount,
+                $totalCount
+            ),
             'message' => $newStatus === 'selesai'
                 ? 'Sesi selesai dan seluruh jumlah cetak pesanan sudah tercapai.'
                 : 'Sesi selesai. Sisa ' . $remainingCount . 'x kembali ke antrian.',
         ];
+
+    } catch (\Throwable $e) {
+        $db->transRollback();
+
+        log_message(
+            'error',
+            'finishPrintRun gagal: ' . $e->getMessage()
+        );
+
+        return [
+            'success' => false,
+            'message' => $e instanceof \RuntimeException
+                ? $e->getMessage()
+                : 'Terjadi kesalahan saat menyelesaikan sesi cetak.',
+        ];
     }
+}
 
     /**
      * Menghitung persentase dengan batas 0-100.
