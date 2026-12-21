@@ -24,6 +24,15 @@
     </div>
 
     <div class="navbar-right">
+        <button type="button"
+            id="themeToggle"
+            class="theme-toggle"
+            aria-label="Aktifkan tema terang"
+            title="Ganti tema">
+            <i data-lucide="sun" aria-hidden="true"></i>
+            <span class="theme-toggle-label">Tema</span>
+        </button>
+
         <div class="navbar-user">
             <div class="navbar-user-avatar"><?= esc($avatarInitial) ?></div>
             <div class="navbar-user-info">
@@ -32,6 +41,6 @@
             </div>
         </div>
 
-        <a href="<?= base_url('logout') ?>" class="navbar-logout">Logout</a>
+        <a href="<?= base_url('logout') ?>" class="navbar-logout">   Logout   </a>
     </div>
 </nav>

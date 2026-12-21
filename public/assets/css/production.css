@@ -508,3 +508,69 @@
         min-width: 130px;
     }
 }
+
+/* =====================================================
+   BILAL ERP THEME BRIDGE — PRODUCTION
+   Preserve production layout and status colors; theme surfaces/text.
+===================================================== */
+.production-table-wrapper {
+    color: var(--erp-text);
+    background: var(--erp-surface);
+    border-color: var(--erp-border);
+    box-shadow: var(--erp-shadow);
+}
+.production-table-wrapper table thead th {
+    color: var(--erp-text-muted);
+    background: var(--erp-table-head);
+    border-bottom-color: var(--erp-border);
+}
+.production-table-wrapper table tbody td {
+    color: var(--erp-text);
+    background: var(--erp-surface);
+    border-bottom-color: var(--erp-border);
+}
+.production-table-wrapper table tbody tr:hover td {
+    background: var(--erp-table-hover);
+}
+.production-print-name,
+.production-table-wrapper table tbody td:first-child {
+    color: var(--erp-text);
+}
+.production-print-name:hover {
+    color: var(--erp-accent);
+}
+.production-preview-tooltip {
+    color: var(--erp-text);
+    background: var(--erp-surface-raised);
+    border-color: var(--erp-border-strong);
+    box-shadow: var(--erp-shadow);
+}
+.production-table-wrapper .progress {
+    background: var(--erp-surface-hover);
+}
+.production-table-wrapper table tbody td[colspan] {
+    color: var(--erp-text-muted);
+}
+
+:root[data-theme="light"] .weekly-production,
+:root[data-theme="light"] .weekly-progress-panel,
+:root[data-theme="light"] .weekly-stat {
+    color: var(--erp-text);
+    background: var(--erp-surface);
+    border-color: var(--erp-border);
+    box-shadow: var(--erp-shadow);
+}
+:root[data-theme="light"] .weekly-production-heading,
+:root[data-theme="light"] .weekly-stat-value,
+:root[data-theme="light"] .weekly-progress-value {
+    color: var(--erp-text);
+}
+:root[data-theme="light"] .weekly-eyebrow,
+:root[data-theme="light"] .weekly-subtitle,
+:root[data-theme="light"] .weekly-stat-note,
+:root[data-theme="light"] .weekly-progress-footer {
+    color: var(--erp-text-muted);
+}
+:root[data-theme="light"] .weekly-progress-track {
+    background: var(--erp-surface-hover);
+}

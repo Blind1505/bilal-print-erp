@@ -358,3 +358,79 @@ body.queue-modal-open .print-name,
 body.queue-modal-open .preview-tooltip {
     visibility: hidden !important;
 }
+/* =====================================================
+   BILAL ERP THEME BRIDGE — ORDER
+   Keep order workflow/layout intact; use shared theme tokens.
+===================================================== */
+.order-page .order-section-header h2,
+.order-page .admin-group-header strong,
+.order-page .customer-name,
+.order-page .print-name,
+.order-page .order-table td {
+    color: var(--erp-text);
+}
+.order-page .order-section-header p,
+.order-page .admin-work-total,
+.order-page .list-order-total,
+.order-page .order-number,
+.order-page .order-empty,
+.order-page .order-empty strong {
+    color: var(--erp-text-muted);
+}
+.order-page .admin-work-group,
+.order-page .order-table-wrap,
+.order-page .order-table-card {
+    color: var(--erp-text);
+    background: var(--erp-surface);
+    border-color: var(--erp-border);
+}
+.order-page .admin-group-header,
+.order-page .order-table th {
+    color: var(--erp-text-muted);
+    background: var(--erp-table-head);
+    border-color: var(--erp-border);
+}
+.order-page .order-table td {
+    border-color: var(--erp-border);
+}
+.order-page .order-table tbody tr:hover,
+.order-page .btn-detail:hover {
+    background: var(--erp-table-hover);
+}
+.order-page .admin-group-header span,
+.order-page .status-badge,
+.order-page .payment-badge {
+    color: var(--erp-text-muted);
+    background: var(--erp-surface-raised);
+    border: 1px solid var(--erp-border);
+}
+.order-page .btn-detail {
+    color: var(--erp-text);
+    background: var(--erp-surface-raised);
+    border: 1px solid var(--erp-border-strong);
+}
+.order-page .preview-tooltip {
+    color: var(--erp-text);
+    background: var(--erp-surface-raised);
+    border-color: var(--erp-border-strong);
+    box-shadow: var(--erp-shadow);
+}
+.order-page .preview-tooltip img {
+    background: var(--erp-bg-soft);
+}
+.order-page .checklist-item {
+    color: var(--erp-text);
+    border-color: var(--erp-border);
+}
+.order-page .btn-checklist {
+    color: #172235;
+}
+
+@media (max-width: 767px) {
+    .order-page .preview-tooltip {
+        width: min( min(360px, calc(100vw - 40px)), 360px);
+        min-width: min(360px, calc(100vw - 40px));
+        left: auto;
+        right: 0;
+    }
+}
