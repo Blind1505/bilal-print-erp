@@ -46,6 +46,7 @@ class Autoload extends AutoloadConfig
     'App\Modules\MasterJasa' => APPPATH . 'Modules/MasterJasa',
     'App\Modules\UserManagement' => APPPATH . 'Modules/UserManagement',
     'App\Modules\Production' => APPPATH . 'Modules/Production',
+    'App\Modules\Inventory' => APPPATH . 'Modules/Inventory',
 ];
 
     /**
