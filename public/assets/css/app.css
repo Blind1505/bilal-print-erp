@@ -1840,3 +1840,27 @@ input::placeholder, textarea::placeholder { color: var(--erp-text-soft); opacity
     background: #086ca5;
     border-color: #086ca5;
 }
+
+
+/* =====================================================
+   UI CONTRAST FIX — MASTER GUDANG & MASTER JASA
+   Keep table text readable in dark mode without changing Order tables.
+===================================================== */
+.inventory-master-table-card .order-table tbody td,
+.master-jasa-table-card .order-table tbody td {
+    color: var(--erp-text);
+}
+
+/* Category remains clickable but no longer looks like a default blue link. */
+.inventory-category-link,
+.inventory-category-link:visited {
+    color: var(--erp-text);
+    text-decoration: none;
+}
+
+.inventory-category-link:hover,
+.inventory-category-link:focus-visible {
+    color: var(--erp-accent);
+    text-decoration: none;
+}
+

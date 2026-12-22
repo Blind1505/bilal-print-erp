@@ -111,7 +111,7 @@ $weeklyPercent = (float) ($weekly['progress_percent'] ?? 0);
     <div class="weekly-progress-panel">
         <div class="d-flex justify-content-between align-items-center mb-2">
             <div>
-                <div class="weekly-progress-title">Penyelesaian Mingguan</div>
+                <div class="weekly-stat-top">Penyelesaian Mingguan</div>
                 <div class="weekly-subtitle">Progres meter pesanan</div>
             </div>
             <div class="weekly-progress-value">

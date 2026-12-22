@@ -574,3 +574,15 @@
 :root[data-theme="light"] .weekly-progress-track {
     background: var(--erp-surface-hover);
 }
+
+
+/* =====================================================
+   UI CONTRAST FIX — PRODUCTION OPERATOR SUMMARY
+   Labels, units and descriptions follow the active theme.
+===================================================== */
+.weekly-stat-top,
+.weekly-stat-value small,
+.weekly-stat-note {
+    color: var(--erp-text);
+}
+

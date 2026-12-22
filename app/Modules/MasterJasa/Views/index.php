@@ -64,7 +64,7 @@ Master Jasa
      MASTER JASA TABLE
 ========================================= -->
 
-<div class="order-table-card">
+<div class="order-table-card master-jasa-table-card">
 
     <div class="table-header">
 
